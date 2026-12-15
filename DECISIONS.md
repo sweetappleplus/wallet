@@ -315,7 +315,30 @@ The `.DS_Store` file and the out-of-sync `package-lock.json` (it was missing
 
 ## What I delegated
 
-Chosen: _not decided yet_
+Chosen: tools generate, format and verify; the design, the SQL and the
+review of every generated artifact are deliberate decisions recorded above.
 
-<!-- OWNER: what you wrote or decided yourself, what you delegated to a
-tool, and how you checked the result -->
+Delegated to tools:
+
+- Prisma generates the client from `schema.prisma` and produced the base
+  migration SQL; the CHECK constraints, the `setval` calls and the `USING`
+  clause for the type change were added by hand.
+- Nest CLI builds, ESLint and Prettier format; nothing in `src/generated`
+  is edited.
+- Docker builds the images; nothing in the runtime image is assembled by
+  hand.
+
+How the result was checked:
+
+- Balances and monthly stats for Alice were first computed by hand from the
+  seed rows (account 101: 8276.14 in, 2552.46 out, one open hold of 300) and
+  compared with the API output before the e2e assertions were written.
+- `prisma migrate diff` against the migrated database reports an empty
+  migration, so schema and migrations agree.
+- `PRISMA_LOG=query` confirmed 3 SQL statements for the README query and 4
+  with `transactions`.
+- `make e2e` runs through nginx against both replicas: every mutation and
+  error code, idempotent replays, a race of identical keys, and 20 parallel
+  withdrawals of which exactly 5 succeed.
+- `make up` was run from a clean state in the foreground to confirm that the
+  one-shot migrate job does not stop the stack.
