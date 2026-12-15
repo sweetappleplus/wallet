@@ -1,0 +1,17 @@
+.git
+.gitignore
+.dockerignore
+.env
+.env.*
+!.env.example
+.DS_Store
+node_modules
+dist
+src/generated
+*.tsbuildinfo
+test
+scripts
+*.md
+Makefile
+docker-compose.yml
+nginx.conf
